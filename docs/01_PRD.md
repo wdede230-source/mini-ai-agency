@@ -1,12 +1,12 @@
 # Product Requirements Document (PRD) - Mini AI Agency
 
 ## Tujuan Produk
-Aplikasi web sederhana di mana pengguna memasukkan ide atau tugas proyek, lalu 3 agen AI spesialis (Architect, Developer, Reality Checker) bekerja berurutan untuk merancang, mengeksekusi, dan mengaudit hasilnya.
+Aplikasi web orkestrasi multi-agen AI berbasis *vault* Obsidian sebagai *Single Source of Truth*, lengkap dengan audit kualitas otomatis, putaran revisi mandiri, dan ekspor Markdown.
 
-## Fitur Utama (MVP)
-1. **Input Tugas Pengguna:** Form teks bagi pengguna untuk menuliskan ide/tugas (contoh: *"Buatkan konsep aplikasi kasir warung"*).
-2. **Orkestrasi 3 Agen Berurutan:**
-   - **Agen 1 (Architect):** Menyusun rencana teknis & struktur solusi dari input pengguna.
-   - **Agen 2 (Developer):** Membuat draf solusi/kode berdasarkan rencana Architect.
-   - **Agen 3 (Reality Checker):** Mengaudit hasil Developer terhadap permintaan awal dan memberi status `READY` atau `NEEDS WORK`.
-3. **Tampilan Hasil Terpisah:** Menampilkan output masing-masing agen dalam 3 kartu terpisah beserta badge status dari Reality Checker.
+## Fitur Utama (Tahap 2)
+1. **Dynamic Agent Loader:** Membaca seluruh file `.md` di `docs/agents/` secara otomatis sehingga setiap peran baru yang dibuat di Obsidian langsung tampil di antarmuka web.
+2. **Orkestrasi Berurutan + Auto-Revision Loop:**
+   - **Architect** menyusun rencana teknis dari input pengguna.
+   - **Developer** mengeksekusi solusi berdasarkan rencana Architect.
+   - **Reality Checker** mengaudit hasil Developer (`READY` atau `NEEDS WORK`). Jika `NEEDS WORK`, sistem otomatis menjalankan 1 putaran revisi pada Developer lalu mengaudit ulang.
+3. **Salin & Ekspor Markdown:** Tombol salin cepat di tiap kartu agen serta ekspor seluruh hasil sesi ke format Markdown untuk langsung ditempel ke Obsidian.
