@@ -19,6 +19,7 @@ interface AgentOutput {
 const DIVISION_COLORS: Record<string, string> = {
   engineering: 'text-blue-400 border-blue-800/60 bg-blue-950/30',
   design: 'text-pink-400 border-pink-800/60 bg-pink-950/30',
+  academic: 'text-cyan-400 border-cyan-800/60 bg-cyan-950/30',
   marketing: 'text-orange-400 border-orange-800/60 bg-orange-950/30',
   business: 'text-emerald-400 border-emerald-800/60 bg-emerald-950/30',
   testing: 'text-amber-400 border-amber-800/60 bg-amber-950/30',
@@ -49,10 +50,14 @@ export default function Home() {
   }, []);
 
   function toggleAgent(id: string) {
-    if (id === 'testing/99_reality_checker.md') return; // Reality Checker selalu aktif sebagai QA gate
+    if (id === 'testing/99_reality_checker.md') return;
     setSelectedIds((prev) =>
       prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
     );
+  }
+
+  function applyPreset(ids: string[]) {
+    setSelectedIds([...ids, 'testing/99_reality_checker.md']);
   }
 
   function downloadAgentFile(agent: AgentMeta) {
@@ -120,7 +125,6 @@ export default function Home() {
         currentOutputs.push({ agent: realityChecker, output: auditOut });
         setResults([...currentOutputs]);
 
-        // Auto-Revision pada agen eksekutor terakhir jika NEEDS WORK
         if (!auditOut.includes('STATUS: READY') && activeTeam.length > 0) {
           const lastWorker = activeTeam[activeTeam.length - 1];
           setActiveStep(`Auto-Revision: ${lastWorker.label} memperbaiki temuan NEEDS WORK...`);
@@ -171,7 +175,7 @@ export default function Home() {
             <div>
               <h1 className="text-2xl font-bold tracking-tight">The Mini Agency</h1>
               <p className="text-sm text-zinc-400">
-                Rekrut tim spesialis AI dari Obsidian Vault • 1 File = 1 Expert • Reality Check Gate
+                Multi-Division AI Specialists • 1 File = 1 Expert • Reality Check Gate
               </p>
             </div>
             {results.length > 0 && !activeStep && (
@@ -191,15 +195,34 @@ export default function Home() {
           </div>
         </header>
 
-        {/* Roster / Pemilih Agen per Divisi */}
         <section className="space-y-3">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
               1. Pilih Tim Spesialis ({selectedIds.length} Aktif)
             </h2>
-            <span className="text-xs text-zinc-500">Klik kartu untuk rekrut/lepas peran</span>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() =>
+                  applyPreset(['engineering/01_architect.md', 'engineering/02_developer.md'])
+                }
+                className="text-[11px] px-2.5 py-1 rounded bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300"
+              >
+                Preset: Coding App
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  applyPreset(['academic/04_research_outliner.md', 'academic/05_academic_writer.md'])
+                }
+                className="text-[11px] px-2.5 py-1 rounded bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300"
+              >
+                Preset: Laporan / Esai
+              </button>
+            </div>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             {agents.map((agent) => {
               const active = selectedIds.includes(agent.id);
               const isGate = agent.id === 'testing/99_reality_checker.md';
@@ -232,19 +255,21 @@ export default function Home() {
                           : 'bg-zinc-800 text-zinc-400'
                       }`}
                     >
-                      {isGate ? 'WAJIB (QA)' : active ? 'AKTIF' : 'OFF'}
+                      {isGate ? 'WAJIB' : active ? 'AKTIF' : 'OFF'}
                     </span>
                   </div>
 
                   <div className="flex items-center justify-between pt-2 border-t border-zinc-800/80">
-                    <span className="text-[11px] font-mono text-zinc-500">{agent.fileName}</span>
+                    <span className="text-[11px] font-mono text-zinc-500 truncate max-w-[130px]">
+                      {agent.fileName}
+                    </span>
                     <button
                       type="button"
                       onClick={(e) => {
                         e.stopPropagation();
                         downloadAgentFile(agent);
                       }}
-                      className="text-[11px] text-zinc-400 hover:text-zinc-100 underline"
+                      className="text-[11px] text-zinc-400 hover:text-zinc-100 underline shrink-0"
                     >
                       Unduh .md
                     </button>
@@ -255,16 +280,15 @@ export default function Home() {
           </div>
         </section>
 
-        {/* Form Tugas */}
         <form onSubmit={handleSubmit} className="space-y-3">
           <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-400">
-            2. Instruksi Tugas Proyek
+            2. Instruksi Tugas Proyek / Laporan
           </label>
           <textarea
             rows={3}
             value={task}
             onChange={(e) => setTask(e.target.value)}
-            placeholder="Contoh: Buatkan konsep MVP aplikasi SaaS manajemen stok apotek lengkap dengan arsitektur database, UI flow, dan strategi peluncurannya..."
+            placeholder="Tulis spesifikasi aplikasi, rancangan database, atau topik laporan/esai yang ingin dikerjakan..."
             className="w-full rounded-xl bg-zinc-900 border border-zinc-800 p-4 text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-zinc-600"
             disabled={!!activeStep}
           />
@@ -283,7 +307,6 @@ export default function Home() {
           </div>
         )}
 
-        {/* Ship Checklist Gate (seperti di video) */}
         {results.length > 0 && (
           <section className="rounded-xl bg-zinc-900 border border-zinc-800 p-5 flex flex-wrap items-center justify-between gap-4">
             <div className="space-y-1">
@@ -320,7 +343,6 @@ export default function Home() {
           </section>
         )}
 
-        {/* Output Kartu Agen */}
         <div className="space-y-6">
           {results.map(({ agent, output, revised }) => (
             <section

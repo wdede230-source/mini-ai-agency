@@ -26,7 +26,7 @@ export async function listAllAgents(): Promise<AgentMeta[]> {
       const content = await fs.readFile(fullPath, 'utf-8');
       const cleanName = file.name.replace(/^\d+_/, '').replace(/\.md$/, '');
       const label = cleanName
-        .split('_')
+        .split(/[-_]/)
         .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
         .join(' ');
 
